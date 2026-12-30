@@ -1,0 +1,13 @@
+INTENTIONALLY INJECTED DEFECT: full compares Gray pointers as if they were binary (only the wrap bit inverted).
+
+--- a/async_fifo.sv
++++ b/async_fifo.sv
+@@ -54,7 +54,7 @@
+ 
+   // In Gray code, "exactly DEPTH apart" means the top two bits differ and all
+   // lower bits match. As a mask this is correct for every PTR_W >= 2.
+-  localparam logic [PTR_W-1:0] FULL_MASK = {2'b11, {(PTR_W - 2) {1'b0}}};
++  localparam logic [PTR_W-1:0] FULL_MASK = {2'b10, {(PTR_W - 2) {1'b0}}};
+ 
+   function automatic logic [PTR_W-1:0] bin2gray(input logic [PTR_W-1:0] b);
+     bin2gray = b ^ (b >> 1);  // Yosys's built-in frontend has no 'return'

@@ -1,0 +1,54 @@
+# async_fifo proofs, bounded checks and covers.
+#
+# prove_* : k-induction with asserted helper invariants (unbounded result)
+# pdr_*   : unbounded search without any helper invariants
+# bmc_*   : bounded check without helper invariants
+# cover_* : reachability; every cover must be hit
+[tasks]
+prove_d4_w2   prove d4 w2
+prove_d8_w2   prove d8 w2
+prove_d8_w16  prove d8 w16
+prove_d16_w1  prove d16 w1
+bmc_d4_w2     bmc d4 w2
+bmc_d8_w1     bmc d8 w1
+pdr_d4_w1     pdr d4 w1
+cover_d4_w2   cover d4 w2
+cover_d8_w2   cover d8 w2
+
+[options]
+multiclock on
+prove: mode prove
+prove: depth 4
+pdr:   mode prove
+bmc:   mode bmc
+bmc:   depth 40
+cover: mode cover
+cover: depth 70
+
+[engines]
+prove: smtbmc yices
+pdr:   abc pdr
+bmc:   smtbmc bitwuzla
+cover: smtbmc yices
+
+[script]
+prove:  read_verilog -formal -sv -DHELPERS fv_async_fifo.sv
+~prove: read_verilog -formal -sv fv_async_fifo.sv
+read_verilog -formal -sv reset_sync.sv gray_sync.sv fifo_mem.sv async_fifo.sv
+d4:  chparam -set DEPTH 4  fv_async_fifo
+d8:  chparam -set DEPTH 8  fv_async_fifo
+d16: chparam -set DEPTH 16 fv_async_fifo
+w1:  chparam -set DATA_WIDTH 1  fv_async_fifo
+w2:  chparam -set DATA_WIDTH 2  fv_async_fifo
+w16: chparam -set DATA_WIDTH 16 fv_async_fifo
+prep -top fv_async_fifo
+# Turn the storage array into flops before SBY runs clk2fflogic, so memory
+# writes use the same edge timing as every other register.
+memory_map
+
+[files]
+fv_async_fifo.sv
+../rtl/reset_sync.sv
+../rtl/gray_sync.sv
+../rtl/fifo_mem.sv
+../rtl/async_fifo.sv

@@ -1,0 +1,34 @@
+# INTENTIONALLY BROKEN DESIGNS. Every task must FAIL.
+#
+# Same harness and properties as the bmc_* tasks in fifo.sby. The RTL comes from
+# build/mutants/, where scripts/mutants.py applies one patch per copy.
+[tasks]
+m1_read_ptr_when_empty
+m2_wrong_read_entry
+m3_full_compare
+
+[options]
+multiclock on
+mode bmc
+depth 40
+expect fail
+
+[engines]
+smtbmc yices
+
+[script]
+read_verilog -formal -sv fv_async_fifo.sv
+read_verilog -formal -sv reset_sync.sv gray_sync.sv fifo_mem.sv async_fifo.sv
+chparam -set DEPTH 4 fv_async_fifo
+chparam -set DATA_WIDTH 2 fv_async_fifo
+prep -top fv_async_fifo
+memory_map
+
+[files]
+fv_async_fifo.sv
+../rtl/reset_sync.sv
+../rtl/gray_sync.sv
+../rtl/fifo_mem.sv
+m1_read_ptr_when_empty: ../build/mutants/m1_read_ptr_when_empty/async_fifo.sv
+m2_wrong_read_entry:    ../build/mutants/m2_wrong_read_entry/async_fifo.sv
+m3_full_compare:        ../build/mutants/m3_full_compare/async_fifo.sv

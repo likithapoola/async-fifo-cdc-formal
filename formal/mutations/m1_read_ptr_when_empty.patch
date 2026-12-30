@@ -1,0 +1,13 @@
+INTENTIONALLY INJECTED DEFECT: the read pointer advances on a blocked (empty) read.
+
+--- a/async_fifo.sv
++++ b/async_fifo.sv
+@@ -123,7 +123,7 @@
+   logic                  rd_accept;
+   logic [DATA_WIDTH-1:0] mem_rdata;
+   assign rd_accept  = rd_active && rd_en && !rd_empty;
+-  assign rbin_next  = rbin + PTR_W'(rd_accept);
++  assign rbin_next  = rbin + PTR_W'(rd_active && rd_en);
+   assign rgray_next = bin2gray(rbin_next);
+ 
+   always_ff @(posedge rd_clk or negedge rd_active) begin

@@ -1,0 +1,13 @@
+INTENTIONALLY INJECTED DEFECT: the read port is addressed with the next pointer, so an accepted read returns the entry after the oldest one.
+
+--- a/async_fifo.sv
++++ b/async_fifo.sv
+@@ -150,7 +150,7 @@
+       .we   (wr_accept),
+       .waddr(wbin[ADDR_W-1:0]),
+       .wdata(wr_data),
+-      .raddr(rbin[ADDR_W-1:0]),
++      .raddr(rbin_next[ADDR_W-1:0]),
+       .rdata(mem_rdata)
+ `ifdef FORMAL
+       ,

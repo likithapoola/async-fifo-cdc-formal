@@ -1,0 +1,12 @@
+# Project-local EDA tools and Python environment
+.tools/
+
+# Generated build and run products (curated evidence is copied to docs/)
+build/
+formal/probe_*/
+formal/fifo_*/
+formal/mutants_*/
+formal/*/status.sqlite
+__pycache__/
+*.pyc
+.DS_Store
